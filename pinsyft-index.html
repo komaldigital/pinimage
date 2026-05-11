@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pinsyft — Pinterest Marketing System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="bg-grid"></div>
+
+<header class="header">
+  <div class="header-inner">
+    <div class="logo">
+      <span class="logo-mark">P</span>
+      <span class="logo-text">Pinsyft</span>
+    </div>
+    <nav class="header-nav">
+      <a href="#" onclick="showPage('research')" class="nav-link active" data-page="research">Research</a>
+      <a href="#" onclick="showPage('generator')" class="nav-link" data-page="generator">Generator</a>
+      <a href="#" onclick="showPage('viral')" class="nav-link" data-page="viral">Viral</a>
+      <a href="#" onclick="showPage('bulk')" class="nav-link" data-page="bulk">Bulk CSV</a>
+      <a href="#" onclick="showPage('scripts')" class="nav-link" data-page="scripts">Video Scripts</a>
+      <a href="#" onclick="showPage('affiliate')" class="nav-link" data-page="affiliate">Affiliate</a>
+    </nav>
+    <div class="header-badge" id="queueBadge">0 pins ready</div>
+  </div>
+</header>
+
+<main class="main">
+
+  <!-- RESEARCH PAGE -->
+  <div id="page-research" class="page active">
+    <div class="page-hero">
+      <div class="page-hero-label">Module 01</div>
+      <h1 class="page-title">Keyword <em>Research</em></h1>
+      <p class="page-desc">Discover high-volume Pinterest keywords, long-tail variations, and ready-to-use pin titles for any niche.</p>
+    </div>
+    <div class="card">
+      <div class="input-group">
+        <input type="text" id="nicheInput" class="input-main" placeholder="Enter your niche — e.g. home decor, keto recipes, fitness at 40..." />
+        <button class="btn-primary" onclick="runResearch()" id="researchBtn">
+          <span>Research</span>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </div>
+    <div id="r-loading" class="loading-state hidden">
+      <div class="spinner"></div>
+      <span>Analyzing Pinterest search data...</span>
+    </div>
+    <div id="r-results" class="hidden">
+      <div class="stats-row" id="r-stats"></div>
+      <div class="results-grid">
+        <div class="results-col">
+          <div class="section-label">Core keywords <span class="label-hint">— click to select</span></div>
+          <div id="r-pills" class="pills-wrap"></div>
+          <div class="section-label" style="margin-top:1.5rem">Long-tail variations</div>
+          <div id="r-longtail" class="pills-wrap"></div>
+        </div>
+        <div class="results-col">
+          <div class="section-label">Pin title ideas</div>
+          <div id="r-titles"></div>
+        </div>
+      </div>
+      <div class="action-row">
+        <button class="btn-primary" onclick="sendToGenerator()">Send selected to generator →</button>
+        <button class="btn-ghost" onclick="exportKwCSV()">Export keywords CSV</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GENERATOR PAGE -->
+  <div id="page-generator" class="page">
+    <div class="page-hero">
+      <div class="page-hero-label">Module 02</div>
+      <h1 class="page-title">Pin <em>Generator</em></h1>
+      <p class="page-desc">Generate fully optimised Pinterest pins with titles, descriptions, overlay text, and image prompts.</p>
+    </div>
+    <div class="card">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Blog post URL or topic</label>
+          <input type="text" id="genTopic" class="input-field" placeholder="e.g. 10 ways to make small spaces look large" />
+        </div>
+        <div class="form-group form-group-sm">
+          <label class="form-label">Number of pins</label>
+          <select id="genCount" class="input-field">
+            <option value="3">3 pins</option>
+            <option value="5" selected>5 pins</option>
+            <option value="8">8 pins</option>
+            <option value="10">10 pins</option>
+          </select>
+        </div>
+        <div class="form-group form-group-sm">
+          <label class="form-label">Pin style</label>
+          <select id="genStyle" class="input-field">
+            <option value="mixed">Mixed styles</option>
+            <option value="infographic">Infographic</option>
+            <option value="list">List / Tips</option>
+            <option value="inspirational">Inspirational</option>
+            <option value="before-after">Before & After</option>
+          </select>
+        </div>
+      </div>
+      <div id="gen-kw-row" class="hidden" style="margin-bottom:1rem">
+        <label class="form-label">Keywords from research</label>
+        <div id="gen-kw-pills" class="pills-wrap"></div>
+      </div>
+      <button class="btn-primary" onclick="runGenerator()" id="genBtn">
+        <span>Generate pins</span>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+    <div id="gen-loading" class="loading-state hidden">
+      <div class="spinner"></div>
+      <span>Generating optimised pins...</span>
+    </div>
+    <div id="gen-results" class="hidden">
+      <div class="section-label">Generated pins</div>
+      <div id="gen-pins" class="pins-list"></div>
+      <div class="action-row">
+        <button class="btn-primary" onclick="addAllToQueue()">Add all to bulk queue →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIRAL PAGE -->
+  <div id="page-viral" class="page">
+    <div class="page-hero">
+      <div class="page-hero-label">Module 03</div>
+      <h1 class="page-title">Viral <em>Analyzer</em></h1>
+      <p class="page-desc">Discover what's performing best on Pinterest — formats, engagement rates, and the patterns behind viral pins.</p>
+    </div>
+    <div class="card">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Niche to analyze</label>
+          <input type="text" id="viralNiche" class="input-field" placeholder="e.g. food recipes, home gym, weight loss..." />
+        </div>
+        <div class="form-group form-group-sm">
+          <label class="form-label">Sort by</label>
+          <select id="viralSort" class="input-field">
+            <option value="engagement">Most engaged</option>
+            <option value="saves">Most saves</option>
+            <option value="likes">Most likes</option>
+            <option value="newest">Newest</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn-primary" onclick="runViral()" id="viralBtn">
+        <span>Analyze viral pins</span>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+    <div id="v-loading" class="loading-state hidden">
+      <div class="spinner"></div>
+      <span>Scanning top performing pins...</span>
+    </div>
+    <div id="v-results" class="hidden">
+      <div class="stats-row" id="v-stats"></div>
+      <div class="section-label" style="margin-top:1.5rem">Top performing pins</div>
+      <div id="v-pins" class="pins-list"></div>
+      <div class="action-row">
+        <button class="btn-primary" onclick="viralToGenerator()">Use top pin as inspiration →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BULK CSV PAGE -->
+  <div id="page-bulk" class="page">
+    <div class="page-hero">
+      <div class="page-hero-label">Module 04</div>
+      <h1 class="page-title">Bulk <em>CSV</em> Uploader</h1>
+      <p class="page-desc">Schedule and export your entire pin queue as a Pinterest-ready CSV for bulk upload.</p>
+    </div>
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-label">Pins in queue</div><div class="stat-value" id="q-count">0</div></div>
+      <div class="stat-card"><div class="stat-label">Scheduled</div><div class="stat-value" id="q-sched">0</div></div>
+      <div class="stat-card"><div class="stat-label">Est. monthly reach</div><div class="stat-value" id="q-reach">0</div></div>
+      <div class="stat-card"><div class="stat-label">Boards</div><div class="stat-value" id="q-boards">0</div></div>
+    </div>
+    <div class="card" style="margin-top:1rem">
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Pin title</label><input type="text" id="bulkTitle" class="input-field" placeholder="Pin title..." /></div>
+        <div class="form-group"><label class="form-label">Board name</label><input type="text" id="bulkBoard" class="input-field" placeholder="e.g. Living Room Decor" /></div>
+        <div class="form-group"><label class="form-label">Destination URL</label><input type="text" id="bulkUrl" class="input-field" placeholder="https://..." /></div>
+        <button class="btn-ghost" style="align-self:flex-end" onclick="addManualPin()">+ Add pin</button>
+      </div>
+    </div>
+    <div id="bulk-empty" class="empty-state">
+      <div class="empty-icon">◫</div>
+      <p>No pins in queue yet</p>
+      <p class="empty-sub">Generate pins or add manually above</p>
+    </div>
+    <div id="bulk-table-wrap" class="hidden">
+      <div class="table-wrap">
+        <table class="csv-table" id="csvTable">
+          <thead>
+            <tr>
+              <th>Title</th><th>Description</th><th>Board</th><th>URL</th><th>Schedule</th><th>Status</th><th></th>
+            </tr>
+          </thead>
+          <tbody id="csvBody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="action-row" style="margin-top:1rem">
+      <button class="btn-primary" onclick="scheduleAll()">Auto-schedule (3 days apart)</button>
+      <button class="btn-ghost" onclick="exportCSV()">Export Pinterest CSV</button>
+      <button class="btn-danger" onclick="clearQueue()">Clear queue</button>
+    </div>
+  </div>
+
+  <!-- VIDEO SCRIPTS PAGE -->
+  <div id="page-scripts" class="page">
+    <div class="page-hero">
+      <div class="page-hero-label">Module 05</div>
+      <h1 class="page-title">Video Pin <em>Scripts</em></h1>
+      <p class="page-desc">Generate short-form video scripts optimised for Pinterest video pins — hooks, body, and call-to-action included.</p>
+    </div>
+    <div class="card">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Topic or niche</label>
+          <input type="text" id="scriptTopic" class="input-field" placeholder="e.g. 5 morning habits, weight loss tips, home office setup..." />
+        </div>
+        <div class="form-group form-group-sm">
+          <label class="form-label">Video length</label>
+          <select id="scriptLen" class="input-field">
+            <option value="15">15 seconds</option>
+            <option value="30" selected>30 seconds</option>
+            <option value="60">60 seconds</option>
+          </select>
+        </div>
+        <div class="form-group form-group-sm">
+          <label class="form-label">Tone</label>
+          <select id="scriptTone" class="input-field">
+            <option value="energetic">Energetic</option>
+            <option value="calm">Calm & informative</option>
+            <option value="inspirational">Inspirational</option>
+            <option value="educational">Educational</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn-primary" onclick="runScripts()" id="scriptBtn">
+        <span>Generate scripts</span>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+    <div id="s-loading" class="loading-state hidden">
+      <div class="spinner"></div>
+      <span>Writing video scripts...</span>
+    </div>
+    <div id="s-results" class="hidden">
+      <div id="s-scripts"></div>
+    </div>
+  </div>
+
+  <!-- AFFILIATE PAGE -->
+  <div id="page-affiliate" class="page">
+    <div class="page-hero">
+      <div class="page-hero-label">Module 06</div>
+      <h1 class="page-title">Affiliate <em>Link Manager</em></h1>
+      <p class="page-desc">Generate money pins for affiliate products — optimised titles, descriptions, and calls-to-action that convert.</p>
+    </div>
+    <div class="card">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Product name</label>
+          <input type="text" id="affProduct" class="input-field" placeholder="e.g. Keto meal prep containers, adjustable dumbbells..." />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Affiliate link</label>
+          <input type="text" id="affLink" class="input-field" placeholder="https://amazon.com/..." />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Price point</label>
+          <input type="text" id="affPrice" class="input-field" placeholder="e.g. $29.99" />
+        </div>
+        <div class="form-group form-group-sm">
+          <label class="form-label">Target audience</label>
+          <input type="text" id="affAudience" class="input-field" placeholder="e.g. busy moms, gym beginners" />
+        </div>
+        <div class="form-group form-group-sm">
+          <label class="form-label">Pins to generate</label>
+          <select id="affCount" class="input-field">
+            <option value="3">3 pins</option>
+            <option value="5" selected>5 pins</option>
+            <option value="8">8 pins</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn-primary" onclick="runAffiliate()" id="affBtn">
+        <span>Generate money pins</span>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+    <div id="a-loading" class="loading-state hidden">
+      <div class="spinner"></div>
+      <span>Creating money pins...</span>
+    </div>
+    <div id="a-results" class="hidden">
+      <div class="section-label">Money pins</div>
+      <div id="a-pins" class="pins-list"></div>
+      <div class="action-row">
+        <button class="btn-primary" onclick="addAffToQueue()">Add all to bulk queue →</button>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<div class="toast hidden" id="toast"></div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
